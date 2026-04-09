@@ -3,55 +3,109 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mini WebGIS Sederhana</title>
+    <title>Mini WebGIS Titik Observasi</title>
     <style>
       body {
         font-family: Arial, sans-serif;
-        background-color: #f4f6f8;
-        margin: 20px;
-        color: #222;
+        margin: 0;
+        background: linear-gradient(to bottom, #f7f2f5, #edf4ef);
+        color: #2f3b33;
       }
 
-      h2 {
-        margin-bottom: 8px;
+      .container {
+        max-width: 980px;
+        margin: 30px auto;
+        padding: 24px;
+        background-color: rgba(255, 255, 255, 0.75);
+        border-radius: 22px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        backdrop-filter: blur(4px);
       }
 
-      p {
-        margin-top: 0;
-        color: #555;
+      .header-box {
+        margin-bottom: 20px;
       }
 
-      .controls {
-        margin: 15px 0;
+      h1 {
+        margin: 0 0 10px 0;
+        color: #5f8573;
+        font-size: 32px;
+        letter-spacing: 0.3px;
+      }
+
+      .subtext {
+        margin: 0;
+        color: #617168;
+        line-height: 1.6;
+        max-width: 760px;
+      }
+
+      .badge {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 7px 12px;
+        font-size: 13px;
+        border-radius: 999px;
+        background-color: #f5d7e5;
+        color: #7e4b63;
+        font-weight: bold;
+      }
+
+      .toolbar {
         display: flex;
-        gap: 10px;
+        gap: 12px;
         flex-wrap: wrap;
+        margin: 22px 0 18px 0;
+        align-items: center;
       }
 
       button,
       select {
-        padding: 10px 14px;
-        border: 1px solid #bfc7cf;
-        border-radius: 8px;
-        background-color: white;
+        padding: 11px 15px;
+        border: none;
+        border-radius: 12px;
+        background-color: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         cursor: pointer;
         font-size: 14px;
+        color: #334038;
+        transition:
+          transform 0.15s ease,
+          background-color 0.15s ease;
       }
 
       button:hover,
       select:hover {
-        background-color: #eef2f5;
+        background-color: #fff4f8;
+        transform: translateY(-1px);
+      }
+
+      .map-wrapper {
+        max-width: 920px;
+      }
+
+      .map-title {
+        margin-bottom: 10px;
+        font-weight: bold;
+        color: #5c7f6f;
+        font-size: 16px;
       }
 
       #map {
         width: 100%;
-        max-width: 820px;
-        height: 450px;
-        border: 1px solid #b8c2cc;
-        border-radius: 10px;
+        height: 500px;
         position: relative;
         overflow: hidden;
-        background: linear-gradient(to bottom, #bfe3ff, #d8f0d2);
+        border: 2px solid #bfd0c3;
+        border-radius: 22px;
+        background:
+          radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.35) 0 45px, transparent 46px),
+          radial-gradient(circle at 78% 70%, rgba(255, 255, 255, 0.2) 0 55px, transparent 56px),
+          linear-gradient(135deg, rgba(255, 255, 255, 0.18) 25%, transparent 25%) -20px 0 / 40px 40px,
+          linear-gradient(225deg, rgba(255, 255, 255, 0.12) 25%, transparent 25%) -20px 0 / 40px 40px,
+          linear-gradient(315deg, rgba(255, 255, 255, 0.12) 25%, transparent 25%) 0px 0 / 40px 40px,
+          linear-gradient(45deg, rgba(255, 255, 255, 0.18) 25%, transparent 25%) 0px 0 / 40px 40px,
+          linear-gradient(to bottom, #d8ead8, #b9cfbe 45%, #d8c3b9 100%);
       }
 
       #markerLayer {
@@ -60,58 +114,155 @@
       }
 
       .marker {
-        width: 16px;
-        height: 16px;
+        width: 20px;
+        height: 20px;
         position: absolute;
-        border-radius: 50%;
         cursor: pointer;
+        transform: rotate(45deg);
+        border-radius: 50% 50% 50% 0;
+        border: 2px solid #ffffff;
+        box-shadow: 0 3px 7px rgba(0, 0, 0, 0.22);
+        transition: transform 0.15s ease;
+      }
+
+      .marker:hover {
+        transform: rotate(45deg) scale(1.08);
+      }
+
+      .vegetasi {
+        background-color: #2ecc71;
+      }
+
+      .fasilitas {
+        background-color: #ff4fa3;
+      }
+
+      .pengamatan {
+        background-color: #f39c12;
+      }
+
+      .bottom-panel {
+        display: grid;
+        grid-template-columns: 1.2fr 0.9fr;
+        gap: 16px;
+        margin-top: 18px;
+        max-width: 920px;
+      }
+
+      #infoBox,
+      .legend-box {
+        background-color: #ffffff;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+      }
+
+      #infoBox {
+        border-left: 6px solid #6f9b87;
+        color: #49574f;
+        line-height: 1.6;
+      }
+
+      .legend-title {
+        font-weight: bold;
+        margin-bottom: 12px;
+        color: #6f5161;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        color: #5f645f;
+        font-size: 14px;
+      }
+
+      .legend-color {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
         border: 2px solid white;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 0 3px rgba(0, 0, 0, 0.2);
+        flex-shrink: 0;
       }
 
-      .merah {
-        background-color: #e74c3c;
+      .footer-note {
+        margin-top: 18px;
+        text-align: right;
+        font-size: 13px;
+        color: #6d6d6d;
       }
 
-      .biru {
-        background-color: #3498db;
-      }
+      @media (max-width: 760px) {
+        .bottom-panel {
+          grid-template-columns: 1fr;
+        }
 
-      .hijau {
-        background-color: #27ae60;
-      }
+        .container {
+          margin: 16px;
+          padding: 18px;
+        }
 
-      #info {
-        max-width: 820px;
-        margin-top: 15px;
-        padding: 12px 14px;
-        background-color: white;
-        border-left: 4px solid #27ae60;
-        border-radius: 8px;
+        h1 {
+          font-size: 26px;
+        }
+
+        #map {
+          height: 430px;
+        }
       }
     </style>
   </head>
   <body>
-    <h2>Mini WebGIS Sederhana</h2>
-    <p>Latihan interaksi marker menggunakan JavaScript dan OOP.</p>
+    <div class="container">
+      <div class="header-box">
+        <h1>Mini WebGIS Titik Observasi</h1>
+        <p class="subtext">Visualisasi sederhana titik observasi berbasis JavaScript untuk latihan DOM, event, dan OOP pada WebGIS.</p>
+        <div class="badge">Layer aktif: Titik Observasi</div>
+      </div>
 
-    <div class="controls">
-      <select id="markerType">
-        <option value="merah">Marker Merah</option>
-        <option value="biru">Marker Biru</option>
-        <option value="hijau" selected>Marker Hijau</option>
-      </select>
+      <div class="toolbar">
+        <select id="markerType">
+          <option value="vegetasi">Vegetasi</option>
+          <option value="fasilitas">Fasilitas</option>
+          <option value="pengamatan">Pengamatan</option>
+        </select>
 
-      <button id="btnAdd">Tambah Marker</button>
-      <button id="btnClear">Hapus Semua Marker</button>
-      <button id="btnToggle">Sembunyikan Layer</button>
+        <button id="btnAdd">Tambah Titik</button>
+        <button id="btnClear">Hapus Semua Marker</button>
+        <button id="btnToggle">Sembunyikan Layer</button>
+      </div>
+
+      <div class="map-wrapper">
+        <div class="map-title">Area Observasi</div>
+        <div id="map">
+          <div id="markerLayer"></div>
+        </div>
+      </div>
+
+      <div class="bottom-panel">
+        <div id="infoBox">Status peta: belum ada titik observasi yang dipilih.</div>
+
+        <div class="legend-box">
+          <div class="legend-title">Legenda Marker</div>
+          <div class="legend-item">
+            <span class="legend-color" style="background-color: #2ecc71"></span>
+            <span>Vegetasi</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color" style="background-color: #ff4fa3"></span>
+            <span>Fasilitas</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color" style="background-color: #f39c12"></span>
+            <span>Pengamatan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">Gita Arifah | 24/543031/SV/25142</div>
     </div>
-
-    <div id="map">
-      <div id="markerLayer"></div>
-    </div>
-
-    <div id="info">Info: belum ada marker yang dipilih.</div>
 
     <script>
       const map = document.getElementById("map");
@@ -120,43 +271,53 @@
       const btnAdd = document.getElementById("btnAdd");
       const btnClear = document.getElementById("btnClear");
       const btnToggle = document.getElementById("btnToggle");
-      const info = document.getElementById("info");
+      const infoBox = document.getElementById("infoBox");
 
       let daftarMarker = [];
       let layerAktif = true;
 
       class Marker {
-        constructor(x, y, jenis) {
+        constructor(x, y, tipe) {
           this.x = x;
           this.y = y;
-          this.jenis = jenis;
+          this.tipe = tipe;
 
           this.element = document.createElement("div");
-          this.element.className = `marker ${this.jenis}`;
+          this.element.className = `marker ${this.tipe}`;
           this.element.style.left = this.x + "px";
           this.element.style.top = this.y + "px";
 
           this.element.addEventListener("click", () => {
-            this.onClick();
+            this.tampilkanInfo();
           });
         }
 
-        onClick() {
-          info.textContent = `Marker ${this.jenis} dipilih pada posisi x: ${this.x}px dan y: ${this.y}px.`;
+        tampilkanInfo() {
+          let keterangan = "";
+
+          if (this.tipe === "vegetasi") {
+            keterangan = "titik vegetasi";
+          } else if (this.tipe === "fasilitas") {
+            keterangan = "titik fasilitas";
+          } else {
+            keterangan = "titik pengamatan";
+          }
+
+          infoBox.textContent = `Objek terpilih: ${keterangan} pada posisi x: ${this.x}px dan y: ${this.y}px.`;
         }
 
-        addTo(layer) {
+        tambahKeLayer(layer) {
           layer.appendChild(this.element);
         }
 
-        remove() {
+        hapusMarker() {
           this.element.remove();
         }
       }
 
-      function posisiAcak() {
-        const maxX = map.clientWidth - 20;
-        const maxY = map.clientHeight - 20;
+      function ambilPosisiAcak() {
+        const maxX = map.clientWidth - 28;
+        const maxY = map.clientHeight - 28;
 
         return {
           x: Math.floor(Math.random() * maxX),
@@ -165,23 +326,23 @@
       }
 
       function tambahMarker() {
-        const posisi = posisiAcak();
-        const jenisMarker = markerType.value;
+        const posisi = ambilPosisiAcak();
+        const tipeMarker = markerType.value;
 
-        const markerBaru = new Marker(posisi.x, posisi.y, jenisMarker);
-        markerBaru.addTo(markerLayer);
+        const markerBaru = new Marker(posisi.x, posisi.y, tipeMarker);
+        markerBaru.tambahKeLayer(markerLayer);
         daftarMarker.push(markerBaru);
 
-        info.textContent = `Marker ${jenisMarker} berhasil ditambahkan. Total marker: ${daftarMarker.length}.`;
+        infoBox.textContent = `Marker baru ditambahkan dengan tipe ${tipeMarker}. Total marker saat ini: ${daftarMarker.length}.`;
       }
 
       function hapusSemuaMarker() {
         daftarMarker.forEach(function (marker) {
-          marker.remove();
+          marker.hapusMarker();
         });
 
         daftarMarker = [];
-        info.textContent = "Semua marker berhasil dihapus.";
+        infoBox.textContent = "Semua marker telah dihapus dari layer peta.";
       }
 
       function toggleLayer() {
@@ -190,9 +351,9 @@
         btnToggle.textContent = layerAktif ? "Sembunyikan Layer" : "Tampilkan Layer";
 
         if (layerAktif) {
-          info.textContent = "Layer marker sedang ditampilkan.";
+          infoBox.textContent = "Layer marker sedang ditampilkan.";
         } else {
-          info.textContent = "Layer marker sedang disembunyikan.";
+          infoBox.textContent = "Layer marker sedang disembunyikan.";
         }
       }
 
